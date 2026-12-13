@@ -19,7 +19,7 @@
       <a class="home-link" href="#top">
         <img src="assets/logos/awesome-header.png" alt="Awesome, back to top" width="90" height="88">
       </a>
-      <button class="menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="header-menu" hidden>
+      <button class="menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-haspopup="dialog" aria-controls="mobile-menu" hidden>
         <span class="menu-icon" aria-hidden="true"></span>
       </button>
       <nav class="header-menu" id="header-menu" aria-label="Primary">
@@ -33,7 +33,7 @@
         </ul>
         <a class="nav-contact" href="#contact"><span>Contact</span></a>
       </nav>
-      <nav class="social-nav header-social" aria-label="Social media in header">
+      <nav class="social-nav header-social" aria-label="Social media links">
         <ul>
           <li><a href="https://www.facebook.com/awesometlv/" aria-label="Facebook"><img src="assets/icons/social-facebook.png" alt="" width="27" height="38"></a></li>
           <li><a href="https://www.instagram.com/awesome_deloitte/" aria-label="Instagram"><img src="assets/icons/social-instagram.png" alt="" width="36" height="38"></a></li>
@@ -43,6 +43,16 @@
       </nav>
     </div>
   </header>
+
+  <dialog class="mobile-menu" id="mobile-menu" aria-label="Mobile menu">
+    <div class="mobile-menu-bar">
+      <img src="assets/logos/awesome-header.png" alt="" width="90" height="88">
+      <button class="menu-close" type="button" aria-label="Close menu">
+        <span class="menu-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="mobile-menu-content"></div>
+  </dialog>
 
   <main id="main-content" tabindex="-1">
     <section class="hero" aria-labelledby="hero-title">

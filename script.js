@@ -41,51 +41,89 @@ contactForm.addEventListener("input", ({ target }) => {
 submitButton.disabled = false;
 
 const header = document.querySelector(".site-header");
+const headerContent = header.querySelector(".header-content");
 const menuToggle = header.querySelector(".menu-toggle");
 const headerMenu = header.querySelector("#header-menu");
-const headerContact = header.querySelector(".nav-contact");
+const headerContact = headerMenu.querySelector(".nav-contact");
+const headerSocial = header.querySelector(".header-social");
+const mobileMenu = document.querySelector("#mobile-menu");
+const mobileMenuContent = mobileMenu.querySelector(".mobile-menu-content");
+const menuClose = mobileMenu.querySelector(".menu-close");
 const wideHeader = window.matchMedia("(min-width: 64rem)");
+const reducedMenuMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let menuExit = null;
 
-function setMenuExpanded(expanded) {
-  menuToggle.setAttribute("aria-expanded", String(expanded));
-  headerMenu.hidden = !wideHeader.matches && !expanded;
+function canAnimateMenu() {
+  return !reducedMenuMotion.matches && typeof mobileMenu.animate === "function";
+}
+
+async function closeMobileMenu(afterClose) {
+  if (!mobileMenu.open || menuExit) return;
+
+  if (canAnimateMenu()) {
+    // Keep the dialog modal until the slide finishes, including in Safari and Firefox.
+    menuExit = mobileMenu.animate(
+      [{ transform: getComputedStyle(mobileMenu).transform }, { transform: "translateX(100%)" }],
+      { duration: 240, easing: "ease-in", fill: "forwards" },
+    );
+    await menuExit.finished.catch(() => {});
+    menuExit?.cancel();
+    menuExit = null;
+  }
+
+  if (mobileMenu.open) mobileMenu.close();
+  afterClose?.();
 }
 
 function syncHeaderLayout() {
-  const focusWasOnToggle = document.activeElement === menuToggle;
-  const focusWasInMenu = headerMenu.contains(document.activeElement);
-
+  const focused = document.activeElement;
   menuToggle.hidden = wideHeader.matches;
-  setMenuExpanded(false);
 
-  if (wideHeader.matches && focusWasOnToggle) headerContact.focus();
-  if (!wideHeader.matches && focusWasInMenu) menuToggle.focus();
+  if (wideHeader.matches) {
+    menuExit?.cancel();
+    if (mobileMenu.open) mobileMenu.close();
+    headerContent.append(headerMenu, headerSocial);
+    if (focused === menuToggle || focused === menuClose || focused === headerContact) {
+      headerContact.focus();
+    } else if (headerSocial.contains(focused)) {
+      focused.focus();
+    }
+  } else {
+    mobileMenuContent.append(headerMenu, headerSocial);
+    if (focused === headerContact || headerSocial.contains(focused)) menuToggle.focus();
+  }
+
+  menuToggle.setAttribute("aria-expanded", "false");
 }
 
-menuToggle.addEventListener("click", () => {
-  setMenuExpanded(headerMenu.hidden);
-});
+if (typeof mobileMenu.showModal === "function") {
+  menuToggle.addEventListener("click", () => {
+    menuToggle.focus({ preventScroll: true });
+    mobileMenu.showModal();
+    menuToggle.setAttribute("aria-expanded", "true");
+  });
+  menuClose.addEventListener("click", () => closeMobileMenu());
+  mobileMenu.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    closeMobileMenu();
+  });
+  headerContact.addEventListener("click", (event) => {
+    if (!mobileMenu.open || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
 
-header.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") {
-    setMenuExpanded(false);
-    menuToggle.focus();
-  }
-});
+    if (!canAnimateMenu()) {
+      mobileMenu.close();
+      return;
+    }
 
-header.addEventListener("focusout", (event) => {
-  if (!wideHeader.matches && event.relatedTarget && !header.contains(event.relatedTarget)) {
-    setMenuExpanded(false);
-  }
-});
-
-document.addEventListener("click", (event) => {
-  if (menuToggle.getAttribute("aria-expanded") !== "true") return;
-  if (!header.contains(event.target) || event.target.closest("a")) setMenuExpanded(false);
-});
-
-wideHeader.addEventListener("change", syncHeaderLayout);
-syncHeaderLayout();
+    event.preventDefault();
+    closeMobileMenu(() => headerContact.click());
+  });
+  mobileMenu.addEventListener("close", () => {
+    menuToggle.setAttribute("aria-expanded", String(mobileMenu.open));
+  });
+  wideHeader.addEventListener("change", syncHeaderLayout);
+  syncHeaderLayout();
+}
 
 const servicePreview = document.querySelector(".service-preview");
 const previewSummary = servicePreview.querySelector("summary");

@@ -1,0 +1,9 @@
+# macOS Finder metadata
+.DS_Store
+._*
+
+# Local browser verification captures
+/verification/
+
+# Original texture exports used to generate the site's WebP files
+/assets/textures/*-original.jpg
